@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect, useCallback, memo } from 'react';
 
 // 图标组件

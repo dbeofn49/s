@@ -1,9 +1,7 @@
-'use client';
-
-import { useState, useEffect, useCallback, memo, useRef, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, memo, useRef } from 'react';
 import { FreeNoticeModal } from './FreeNoticeModal';
-import { NavigationMenu, MenuButton } from '@/components/NavigationMenu';
-import { countries, CountryConfig } from '@/lib/countryData';
+import { NavigationMenu, MenuButton } from './NavigationMenu';
+import { countries, CountryConfig } from '../lib/countryData';
 import {
   generateName,
   generateBirthday,
@@ -12,9 +10,8 @@ import {
   generateEmail,
   getCountryConfig,
   getAllDomains
-} from '@/lib/generator';
+} from '../lib/generator';
 
-// --- 类型定义 ---
 interface UserInfo {
   firstName: string;
   lastName: string;
@@ -24,7 +21,6 @@ interface UserInfo {
   email: string;
 }
 
-// --- 图标组件 ---
 const ICON_PATHS: Record<string, React.ReactElement> = {
   check: <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>,
   chevronRight: <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>,
@@ -41,14 +37,12 @@ const Icon = memo(({ name, className = "w-6 h-6" }: { name: string; className?: 
 ));
 Icon.displayName = 'Icon';
 
-// --- 触摸反馈 ---
-const haptic = (duration: number = 15) => { 
-  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) { 
+const haptic = (duration: number = 15) => {
+  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
     navigator.vibrate(duration);
-  } 
+  }
 };
 
-// --- 信息行组件 ---
 const InfoRow = memo(({ label, value, onCopy, isCopied, isLast = false }: {
   label: string;
   value: string;
@@ -56,7 +50,7 @@ const InfoRow = memo(({ label, value, onCopy, isCopied, isLast = false }: {
   isCopied: boolean;
   isLast?: boolean;
 }) => (
-  <div 
+  <div
     onClick={onCopy}
     className={`group relative flex items-center justify-between py-4 pl-5 pr-5 cursor-pointer transition-all duration-200 touch-manipulation active:scale-[0.99] ${
       isCopied ? 'bg-blue-500/20' : 'bg-transparent active:bg-white/15'
@@ -65,9 +59,9 @@ const InfoRow = memo(({ label, value, onCopy, isCopied, isLast = false }: {
     <span className="text-[15px] font-medium text-white/80 w-20 shrink-0 tracking-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
       {label}
     </span>
-    
+
     <div className="flex items-center gap-3 min-w-0 flex-1 justify-end h-6 relative overflow-hidden">
-      <span 
+      <span
         className={`absolute right-0 text-[17px] font-bold truncate select-all tracking-tight transition-all duration-300 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] ${
           isCopied ? 'opacity-0 translate-y-4 scale-95' : 'opacity-100 translate-y-0 scale-100 text-white'
         }`}
@@ -75,7 +69,7 @@ const InfoRow = memo(({ label, value, onCopy, isCopied, isLast = false }: {
         {value || '---'}
       </span>
 
-      <div 
+      <div
         className={`absolute right-0 flex items-center gap-1.5 transition-all duration-300 ${
           isCopied ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 -translate-y-4 scale-90 pointer-events-none'
         }`}
@@ -89,23 +83,22 @@ const InfoRow = memo(({ label, value, onCopy, isCopied, isLast = false }: {
         </span>
       </div>
     </div>
-    
+
     {!isLast && <div className="absolute bottom-0 left-5 right-0 h-[0.5px] bg-white/20" />}
   </div>
 ));
 InfoRow.displayName = 'InfoRow';
 
-// --- 底部弹窗 ---
-const BottomSheet = memo(({ 
-  isOpen, 
-  onClose, 
-  title, 
-  children, 
-  rightAction 
-}: { 
-  isOpen: boolean; 
-  onClose: () => void; 
-  title: string; 
+const BottomSheet = memo(({
+  isOpen,
+  onClose,
+  title,
+  children,
+  rightAction
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  title: string;
   children: React.ReactNode;
   rightAction?: React.ReactNode;
 }) => {
@@ -122,14 +115,14 @@ const BottomSheet = memo(({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
-      <div 
-        className="absolute inset-0 bg-black/50 transition-opacity duration-300 backdrop-blur-sm" 
-        onClick={onClose} 
+      <div
+        className="absolute inset-0 bg-black/50 transition-opacity duration-300 backdrop-blur-sm"
+        onClick={onClose}
       />
-      
-      <div 
+
+      <div
         className="relative w-full max-w-md bg-black/40 border border-white/20 rounded-t-[24px] sm:rounded-[24px] max-h-[85vh] flex flex-col shadow-2xl overflow-hidden"
-        style={{ 
+        style={{
           animation: 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
           willChange: 'transform'
         }}
@@ -143,7 +136,7 @@ const BottomSheet = memo(({
             {rightAction ? (
               <div className="absolute right-0 top-1/2 -translate-y-1/2">{rightAction}</div>
             ) : (
-              <button 
+              <button
                 onClick={onClose}
                 className="absolute right-0 top-1/2 -translate-y-1/2 bg-white/10 p-1.5 rounded-full text-white/60 hover:bg-white/20 active:scale-95 transition-all touch-manipulation"
               >
@@ -161,18 +154,17 @@ const BottomSheet = memo(({
 });
 BottomSheet.displayName = 'BottomSheet';
 
-// --- 列表项 ---
-const ListItem = memo(({ label, isSelected, onClick, icon }: { 
-  label: string; 
-  isSelected: boolean; 
-  onClick: () => void; 
+const ListItem = memo(({ label, isSelected, onClick, icon }: {
+  label: string;
+  isSelected: boolean;
+  onClick: () => void;
   icon?: string;
 }) => (
   <button
     onClick={onClick}
     className={`w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-all duration-200 active:scale-[0.98] touch-manipulation border ${
-      isSelected 
-        ? 'bg-white/10 border-white/10 shadow-lg text-[#409CFF] font-semibold' 
+      isSelected
+        ? 'bg-white/10 border-white/10 shadow-lg text-[#409CFF] font-semibold'
         : 'bg-transparent border-transparent text-white/80 active:bg-white/10'
     }`}
   >
@@ -189,19 +181,18 @@ const ListItem = memo(({ label, isSelected, onClick, icon }: {
 ));
 ListItem.displayName = 'ListItem';
 
-// --- 国家和域名列表 ---
-const CountryList = memo(({ countries, selectedCode, onSelect }: { 
-  countries: CountryConfig[]; 
-  selectedCode: string; 
+const CountryList = memo(({ countries, selectedCode, onSelect }: {
+  countries: CountryConfig[];
+  selectedCode: string;
   onSelect: (c: CountryConfig) => void;
 }) => (
   <div className="p-4 space-y-2">
     {countries.map((country) => (
-      <ListItem 
-        key={country.code} 
-        label={country.name} 
-        isSelected={selectedCode === country.code} 
-        onClick={() => onSelect(country)} 
+      <ListItem
+        key={country.code}
+        label={country.name}
+        isSelected={selectedCode === country.code}
+        onClick={() => onSelect(country)}
       />
     ))}
   </div>
@@ -215,36 +206,32 @@ const DomainList = memo(({ allDomains, selectedDomain, onSelect }: {
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
-  const [visibleCount, setVisibleCount] = useState(50); // 初始只显示 50 个
+  const [visibleCount, setVisibleCount] = useState(50);
   const observerRef = useRef<IntersectionObserver | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // 搜索防抖
   useEffect(() => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     timeoutRef.current = setTimeout(() => {
       setDebouncedQuery(searchQuery);
-      setVisibleCount(50); // 重置显示数量
+      setVisibleCount(50);
     }, 300);
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
   }, [searchQuery]);
 
-  // 过滤域名（使用防抖后的查询）
   const filteredDomains = useMemo(() => {
     if (!debouncedQuery) return allDomains;
     const query = debouncedQuery.toLowerCase();
     return allDomains.filter(d => d.toLowerCase().includes(query));
   }, [allDomains, debouncedQuery]);
 
-  // 可见域名（分页加载）
   const visibleDomains = useMemo(() => {
     return filteredDomains.slice(0, visibleCount);
   }, [filteredDomains, visibleCount]);
 
-  // IntersectionObserver 懒加载下一批
   useEffect(() => {
     if (observerRef.current) observerRef.current.disconnect();
 
@@ -323,8 +310,7 @@ const DomainList = memo(({ allDomains, selectedDomain, onSelect }: {
 });
 DomainList.displayName = 'DomainList';
 
-// --- 主组件 ---
-export default function GlassStylePage() {
+export default function MainApp() {
   const [selectedCountry, setSelectedCountry] = useState<CountryConfig>(countries[0]);
   const [selectedDomain, setSelectedDomain] = useState<string>('random');
   const [userInfo, setUserInfo] = useState<UserInfo>({
@@ -354,15 +340,15 @@ export default function GlassStylePage() {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       setCopiedField(label);
       copyTimerRef.current = setTimeout(() => setCopiedField(null), 1500);
-    } catch { 
-      haptic(50); 
+    } catch {
+      haptic(50);
     }
   }, []);
 
   const generate = useCallback(() => {
     haptic(50);
     setCopiedField(null);
-    
+
     try {
       const { firstName, lastName } = generateName(selectedCountry.code);
       const birthday = generateBirthday();
@@ -371,11 +357,11 @@ export default function GlassStylePage() {
       const customDomain = selectedDomain === 'random' ? undefined : selectedDomain;
       const email = generateEmail(firstName, lastName, customDomain);
       setUserInfo({ firstName, lastName, birthday, phone, password, email });
-    } catch (error) { 
-      console.error(error); 
+    } catch (error) {
+      console.error(error);
     }
   }, [selectedCountry, selectedDomain]);
-  
+
   const handleInboxClick = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
     if (inboxStatus === 'opening') return;
@@ -401,11 +387,11 @@ export default function GlassStylePage() {
           if (detectedCountry) setSelectedCountry(detectedCountry);
         }
         setIsInitialized(true);
-      } catch (error) { 
-        if (isMounted) { 
-          setIpInfo({ ip: '检测失败', country: 'US' }); 
-          setIsInitialized(true); 
-        } 
+      } catch (error) {
+        if (isMounted) {
+          setIpInfo({ ip: '检测失败', country: 'US' });
+          setIsInitialized(true);
+        }
       }
     };
     initializeApp();
@@ -422,8 +408,8 @@ export default function GlassStylePage() {
         const customDomain = selectedDomain === 'random' ? undefined : selectedDomain;
         const email = generateEmail(firstName, lastName, customDomain);
         setUserInfo({ firstName, lastName, birthday, phone, password, email });
-      } catch (e) { 
-        console.error(e); 
+      } catch (e) {
+        console.error(e);
       }
     }
   }, [isInitialized, userInfo.firstName, selectedCountry, selectedDomain]);
@@ -436,35 +422,31 @@ export default function GlassStylePage() {
   const displayDomain = selectedDomain === 'random' ? '随机' : selectedDomain;
 
   const handleCountrySelect = useCallback((country: CountryConfig) => {
-    haptic(20); 
-    setSelectedCountry(country); 
+    haptic(20);
+    setSelectedCountry(country);
     setShowCountrySheet(false);
   }, []);
 
   const handleDomainSelect = useCallback((domain: string) => {
-    haptic(20); 
-    setSelectedDomain(domain); 
+    haptic(20);
+    setSelectedDomain(domain);
     setShowDomainSheet(false);
   }, []);
 
   return (
     <div className="min-h-screen relative font-sans text-white pb-10 selection:bg-blue-400/30 overflow-x-hidden">
-      
-      {/* 免费提示弹窗 */}
+
       <FreeNoticeModal />
 
-      {/* 沉浸模式恢复层 */}
       {isImmersive && (
-        <div 
-          className="fixed inset-0 z-30 cursor-pointer touch-manipulation" 
+        <div
+          className="fixed inset-0 z-30 cursor-pointer touch-manipulation"
           onClick={() => setIsImmersive(false)}
         />
       )}
 
-      {/* 内容层 */}
       <div className="relative z-10">
-        
-        {/* 头部 */}
+
         <header className="fixed top-0 left-0 right-0 h-[52px] z-40 flex items-center justify-between px-4 pt-2 transition-all duration-300">
           <h1
             onClick={toggleImmersive}
@@ -490,15 +472,14 @@ export default function GlassStylePage() {
           </div>
         </header>
 
-        {/* 主内容 */}
-        <main 
+        <main
           className={`max-w-[420px] mx-auto px-5 pt-24 pb-10 space-y-6 transition-all duration-500 ${
-            isImmersive 
-              ? 'opacity-0 translate-y-[100px] pointer-events-none scale-95' 
+            isImmersive
+              ? 'opacity-0 translate-y-[100px] pointer-events-none scale-95'
               : 'opacity-100 translate-y-0 scale-100'
           }`}
         >
-          
+
           {!isInitialized ? (
             <div className="flex flex-col items-center justify-center py-32 space-y-4">
               <div className="w-8 h-8 border-[3px] border-white/20 border-t-[#007AFF] rounded-full animate-spin drop-shadow-lg" />
@@ -506,32 +487,31 @@ export default function GlassStylePage() {
             </div>
           ) : (
             <>
-              {/* 信息卡片 */}
               <section className="bg-black/30 rounded-[20px] overflow-hidden border border-white/20 shadow-xl">
                 <InfoRow label="姓氏" value={userInfo.lastName} onCopy={() => copyToClipboard(userInfo.lastName, '姓氏')} isCopied={copiedField === '姓氏'} />
                 <InfoRow label="名字" value={userInfo.firstName} onCopy={() => copyToClipboard(userInfo.firstName, '名字')} isCopied={copiedField === '名字'} />
                 <InfoRow label="生日" value={userInfo.birthday} onCopy={() => copyToClipboard(userInfo.birthday, '生日')} isCopied={copiedField === '生日'} />
                 <InfoRow label="手机号" value={userInfo.phone} onCopy={() => copyToClipboard(userInfo.phone, '手机号')} isCopied={copiedField === '手机号'} />
                 <InfoRow label="密码" value={userInfo.password} onCopy={() => copyToClipboard(userInfo.password, '密码')} isCopied={copiedField === '密码'} />
-                
+
                 <div className="relative flex flex-col py-4 pl-5 pr-5">
-                  <div 
-                    className="flex items-center justify-between mb-3 cursor-pointer touch-manipulation active:scale-[0.99] transition-transform" 
+                  <div
+                    className="flex items-center justify-between mb-3 cursor-pointer touch-manipulation active:scale-[0.99] transition-transform"
                     onClick={() => copyToClipboard(userInfo.email, '邮箱')}
                   >
                     <span className="text-[15px] font-medium text-white/80 w-20 shrink-0 tracking-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
                       邮箱
                     </span>
-                    
+
                     <div className="flex items-center gap-3 min-w-0 flex-1 justify-end h-6 relative overflow-hidden">
-                      <span 
+                      <span
                         className={`absolute right-0 text-[17px] font-bold truncate select-all tracking-tight transition-all duration-300 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] ${
                           copiedField === '邮箱' ? 'opacity-0 translate-y-4 scale-95' : 'opacity-100 translate-y-0 scale-100 text-white'
                         }`}
                       >
                         {userInfo.email}
                       </span>
-                      <div 
+                      <div
                         className={`absolute right-0 flex items-center gap-1.5 transition-all duration-300 ${
                           copiedField === '邮箱' ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 -translate-y-4 scale-90 pointer-events-none'
                         }`}
@@ -544,13 +524,13 @@ export default function GlassStylePage() {
                       </div>
                     </div>
                   </div>
-                  
+
                   <div className="flex justify-end pt-1">
                     <button
                       onClick={handleInboxClick}
                       className={`inline-flex items-center gap-1.5 py-1.5 px-4 rounded-full text-[13px] font-semibold transition-all duration-300 active:scale-95 touch-manipulation overflow-hidden relative border shadow-lg ${
-                        inboxStatus === 'opening' 
-                          ? 'bg-[#34C759]/40 border-[#34C759]/50 text-[#4ADE80]' 
+                        inboxStatus === 'opening'
+                          ? 'bg-[#34C759]/40 border-[#34C759]/50 text-[#4ADE80]'
                           : 'bg-[#007AFF]/30 border-[#007AFF]/40 text-[#409CFF] active:bg-[#007AFF]/50'
                       }`}
                     >
@@ -571,7 +551,6 @@ export default function GlassStylePage() {
                 </div>
               </section>
 
-              {/* 生成按钮 */}
               <button
                 ref={buttonRef}
                 onClick={generate}
@@ -583,7 +562,6 @@ export default function GlassStylePage() {
                 </span>
               </button>
 
-              {/* 设置区域 */}
               <section>
                 <div className="pl-5 mb-2 text-[13px] font-medium text-white/80 uppercase tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
                   生成设置
@@ -621,12 +599,11 @@ export default function GlassStylePage() {
                 </div>
               </section>
 
-              {/* 页脚 */}
               <footer className="pt-4 pb-8 text-center space-y-4">
-                <a 
-                  href="https://t.me/fang180" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
+                <a
+                  href="https://t.me/fang180"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-[14px] text-[#409CFF] hover:text-[#60aeff] font-bold transition-all active:scale-95 py-2 px-4 rounded-full bg-black/40 touch-manipulation shadow-lg border border-white/10"
                 >
                   <Icon name="link" className="w-4 h-4" />
@@ -641,43 +618,40 @@ export default function GlassStylePage() {
         </main>
       </div>
 
-      {/* 底部弹窗 */}
-      <BottomSheet 
-        isOpen={showCountrySheet} 
-        onClose={() => setShowCountrySheet(false)} 
+      <BottomSheet
+        isOpen={showCountrySheet}
+        onClose={() => setShowCountrySheet(false)}
         title="选择地区"
       >
-        <CountryList 
-          countries={countries} 
-          selectedCode={selectedCountry.code} 
-          onSelect={handleCountrySelect} 
+        <CountryList
+          countries={countries}
+          selectedCode={selectedCountry.code}
+          onSelect={handleCountrySelect}
         />
       </BottomSheet>
 
-      <BottomSheet 
-        isOpen={showDomainSheet} 
-        onClose={() => setShowDomainSheet(false)} 
+      <BottomSheet
+        isOpen={showDomainSheet}
+        onClose={() => setShowDomainSheet(false)}
         title="选择域名"
         rightAction={
-          <button 
-            onClick={() => setShowDomainSheet(false)} 
+          <button
+            onClick={() => setShowDomainSheet(false)}
             className="text-[#409CFF] font-medium text-[15px] p-2 -mr-2 touch-manipulation hover:text-white transition-colors active:scale-95"
           >
             完成
           </button>
         }
       >
-        <DomainList 
-          allDomains={allDomains} 
-          selectedDomain={selectedDomain} 
-          onSelect={handleDomainSelect} 
+        <DomainList
+          allDomains={allDomains}
+          selectedDomain={selectedDomain}
+          onSelect={handleDomainSelect}
         />
       </BottomSheet>
 
-      {/* 导航菜单 */}
       <NavigationMenu isOpen={showMenu} onClose={() => setShowMenu(false)} />
 
-      {/* 样式 */}
       <style jsx global>{`
         * {
           -webkit-tap-highlight-color: transparent;

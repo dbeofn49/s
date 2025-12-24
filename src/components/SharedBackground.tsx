@@ -1,9 +1,7 @@
-'use client';
-
 import { memo } from 'react';
-import { useBackground } from '@/lib/backgroundContext';
+import { useBackground } from '../lib/backgroundContext';
 
-export const SharedBackground = memo(() => {
+const SharedBackground = memo(() => {
   const { backgroundUrl, isLoaded, setLoaded } = useBackground();
 
   return (
@@ -22,3 +20,5 @@ export const SharedBackground = memo(() => {
 });
 
 SharedBackground.displayName = 'SharedBackground';
+
+export default SharedBackground;

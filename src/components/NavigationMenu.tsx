@@ -1,8 +1,4 @@
-'use client';
-
 import { useState, useEffect, memo } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 
 const ICON_PATHS: Record<string, React.ReactElement> = {
   menu: <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>,
@@ -23,7 +19,13 @@ interface NavigationMenuProps {
 }
 
 export const NavigationMenu = memo(({ isOpen, onClose }: NavigationMenuProps) => {
-  const pathname = usePathname();
+  const [pathname, setPathname] = useState('');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setPathname(window.location.pathname);
+    }
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -72,7 +74,7 @@ export const NavigationMenu = memo(({ isOpen, onClose }: NavigationMenuProps) =>
           {menuItems.map((item) => {
             const isActive = pathname === item.href;
             return (
-              <Link
+              <a
                 key={item.href}
                 href={item.href}
                 onClick={onClose}
@@ -86,7 +88,7 @@ export const NavigationMenu = memo(({ isOpen, onClose }: NavigationMenuProps) =>
                   <Icon name={item.icon} className={`w-4 h-4 ${isActive ? 'text-[#409CFF]' : 'text-white/50'}`} />
                 </div>
                 <span className="text-[16px] tracking-tight drop-shadow-sm">{item.label}</span>
-              </Link>
+              </a>
             );
           })}
         </div>

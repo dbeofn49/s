@@ -1,5 +1,5 @@
-import { countries, namesByCountry, CountryConfig } from '@/lib/countryData';
-import { DOMAINS } from '@/lib/domains';
+import { countries, namesByCountry, CountryConfig } from './countryData';
+import { DOMAINS } from './domains';
 
 // --- 静态常量定义 (内存优化 & 行为模拟) ---
 
